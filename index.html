@@ -452,6 +452,10 @@
     }
 
     .currency-card[data-theme="exalted"] { --card-accent: var(--accent-exalted); --card-accent-bg: var(--accent-exalted-bg); }
+    .currency-card[data-theme="chaos"] { --card-accent: var(--accent-chaos); --card-accent-bg: var(--accent-chaos-bg); }
+    .currency-card[data-theme="divine"] { --card-accent: var(--accent-divine); --card-accent-bg: var(--accent-divine-bg); }
+    .currency-card[data-theme="extra"] { --card-accent: var(--accent-extra); --card-accent-bg: rgba(184, 137, 92, 0.12); }
+
     .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; min-width: 0; }
     .card-identity { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
 
@@ -669,7 +673,7 @@
     .stash-metric-label { font-size: 0.78rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.06em; }
     .stash-metric-val { font-size: 1.45rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-    .add-currency-row { display: flex; justify-content: center; margin-bottom: 32px; }
+    .add-currency-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 32px; }
 
     .btn-add-currency {
       background: rgba(20, 18, 24, 0.8);
@@ -913,6 +917,7 @@
 
     <div class="add-currency-row">
       <button id="btnAddCurrency" class="btn-add-currency" type="button">+ Adicionar outra currency</button>
+      <button id="btnShareLink" class="btn-add-currency" type="button" title="Copiar link da página com as currencies adicionadas">🔗 Copiar link</button>
     </div>
 
     <footer class="footer">
@@ -999,16 +1004,15 @@
       'use strict';
 
       const STORAGE_KEY = 'poe2_currency_converter_cache_v3';
-      const EXTRA_CURRENCIES_COOKIE = 'poe2_extra_currencies';
-      const EXTRA_CURRENCIES_LS_KEY = 'poe2_extra_currencies_v1';
+      const URL_ITEMS_PARAM = 'items';
       const CORE_KEYS = ['exalted', 'chaos', 'divine'];
       const REQUEST_TIMEOUT_MS = 8000;
 
       // Taxas padrão de fallback expressas em Exalted Orbs (1 Exalted = 1.0 base)
       const DEFAULT_FALLBACK_CATALOG = {
-        exalted: { key: 'exalted', name: 'Exalted Orb', exaltedValue: 1, icon: null, theme: 'exalted' },
-        chaos:   { key: 'chaos',   name: 'Chaos Orb',   exaltedValue: 23.05, icon: null, theme: 'chaos' },
-        divine:  { key: 'divine',  name: 'Divine Orb',  exaltedValue: 374.63, icon: null, theme: 'divine' }
+        exalted: { key: 'exalted', id: null, name: 'Exalted Orb', exaltedValue: 1, icon: null, theme: 'exalted' },
+        chaos:   { key: 'chaos',   id: null, name: 'Chaos Orb',   exaltedValue: 23.05, icon: null, theme: 'chaos' },
+        divine:  { key: 'divine',  id: null, name: 'Divine Orb',  exaltedValue: 374.63, icon: null, theme: 'divine' }
       };
 
       function cloneFallbackCatalog() {
@@ -1020,6 +1024,7 @@
         independentCards: false, // false = vinculadas | true = independentes
         league: 'Conquerors of Wraeclast',
         activeKeys: [...CORE_KEYS],
+        urlRequestedTokens: [], // IDs (ou chaves) lidos da URL para resolver após carregar a API
         catalog: cloneFallbackCatalog(),
         amounts: { exalted: 0, chaos: 0, divine: 1 },
         saved: {},
@@ -1056,6 +1061,7 @@
         btnClearAllStash: document.getElementById('btnClearAllStash'),
         cardsGrid: document.getElementById('cardsGrid'),
         btnAddCurrency: document.getElementById('btnAddCurrency'),
+        btnShareLink: document.getElementById('btnShareLink'),
         debugUrl: document.getElementById('debugUrl'),
         debugStatus: document.getElementById('debugStatus'),
         debugSource: document.getElementById('debugSource'),
@@ -1218,8 +1224,10 @@
           for (const item of records) {
             if (!item?.name || !(item.price?.divine > 0)) continue;
             const key = normalizeCurrencyKey(item.name);
+            const itemId = (item.id !== undefined && item.id !== null && item.id !== '') ? item.id : null;
             catalog[key] = {
               key,
+              id: itemId,
               name: item.name,
               exaltedValue: item.price.divine * ex,
               icon: item.icon || null,
@@ -1230,6 +1238,7 @@
           for (const key of CORE_KEYS) {
             catalog[key] = {
               key,
+              id: catalog[key]?.id ?? null,
               name: formatDisplayName(key),
               theme: key,
               icon: catalog[key]?.icon || null,
@@ -1346,77 +1355,85 @@
       }
 
       /* ========================================================================
-         PERSISTÊNCIA DAS CURRENCIES EXTRAS POR COOKIE (+ FALLBACK LOCALSTORAGE)
+         PERSISTÊNCIA DAS CURRENCIES EXTRAS NA URL (?items=id1,id2,...)
          ======================================================================== */
-      function setCookie(name, value, days = 365) {
+      function readExtraTokensFromUrl() {
         try {
-          const date = new Date();
-          date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000);
-          document.cookie = `${name}=${encodeURIComponent(value)}; expires=${date.toUTCString()}; path=/; SameSite=Lax`;
+          const params = new URLSearchParams(window.location.search);
+          const raw = params.get(URL_ITEMS_PARAM);
+          if (!raw) {
+            state.urlRequestedTokens = [];
+            return;
+          }
+          const seen = new Set();
+          state.urlRequestedTokens = raw
+            .split(',')
+            .map(token => token.trim())
+            .filter(token => {
+              if (!token || seen.has(token)) return false;
+              seen.add(token);
+              return true;
+            });
         } catch (e) {
-          // Ignora caso o ambiente restrinja cookies
+          state.urlRequestedTokens = [];
         }
       }
 
-      function getCookie(name) {
-        try {
-          const prefix = `${name}=`;
-          const cookies = document.cookie ? document.cookie.split('; ') : [];
-          for (const entry of cookies) {
-            if (entry.startsWith(prefix)) {
-              return decodeURIComponent(entry.slice(prefix.length));
-            }
+      function findKeyByUrlToken(token) {
+        if (!token) return null;
+        // 1) Busca pelo ID numérico oficial da API poe.watch
+        for (const item of Object.values(state.catalog)) {
+          if (item && item.id !== undefined && item.id !== null && String(item.id) === token) {
+            return item.key;
           }
-        } catch (e) {
-          return null;
+        }
+        // 2) Fallback: busca pela chave/slug caso o item não tenha ID
+        if (state.catalog[token]) {
+          return token;
         }
         return null;
       }
 
-      function saveExtraCurrencies() {
-        const extras = state.activeKeys.filter(k => !CORE_KEYS.includes(k));
-        const serialized = JSON.stringify(extras);
-        setCookie(EXTRA_CURRENCIES_COOKIE, serialized, 365);
-        try {
-          localStorage.setItem(EXTRA_CURRENCIES_LS_KEY, serialized);
-        } catch (e) {
-          // Ignora erros de quota/storage privado
+      function resolveExtraCurrenciesFromUrl() {
+        if (!state.urlRequestedTokens.length) return;
+        let resolvedAny = false;
+        for (const token of state.urlRequestedTokens) {
+          const matchedKey = findKeyByUrlToken(token);
+          if (matchedKey && !CORE_KEYS.includes(matchedKey) && !state.activeKeys.includes(matchedKey)) {
+            state.activeKeys.push(matchedKey);
+            if (state.amounts[matchedKey] === undefined) state.amounts[matchedKey] = 0;
+            resolvedAny = true;
+          }
+        }
+        // Normaliza tokens de fallback (slug) para IDs numéricos assim que a API carregar
+        if (resolvedAny) {
+          const allResolved = state.urlRequestedTokens.every(t => Boolean(findKeyByUrlToken(t)));
+          if (allResolved) syncUrlWithExtraCurrencies();
         }
       }
 
-      function loadExtraCurrencies() {
-        let raw = getCookie(EXTRA_CURRENCIES_COOKIE);
-        if (!raw) {
-          try {
-            raw = localStorage.getItem(EXTRA_CURRENCIES_LS_KEY);
-          } catch (e) {
-            raw = null;
+      function syncUrlWithExtraCurrencies() {
+        const extraKeys = state.activeKeys.filter(k => !CORE_KEYS.includes(k));
+        const tokens = extraKeys.map(k => {
+          const item = state.catalog[k];
+          if (item && item.id !== undefined && item.id !== null && item.id !== '') {
+            return String(item.id);
           }
-        }
-        if (!raw) return;
+          return k;
+        });
+
+        state.urlRequestedTokens = tokens;
 
         try {
-          const parsed = JSON.parse(raw);
-          if (!Array.isArray(parsed)) return;
-
-          const uniqueExtras = [];
-          for (const key of parsed) {
-            if (
-              typeof key === 'string' &&
-              key.trim() &&
-              !CORE_KEYS.includes(key) &&
-              !uniqueExtras.includes(key)
-            ) {
-              uniqueExtras.push(key);
-            }
+          const url = new URL(window.location.href);
+          if (tokens.length > 0) {
+            url.searchParams.set(URL_ITEMS_PARAM, tokens.join(','));
+          } else {
+            url.searchParams.delete(URL_ITEMS_PARAM);
           }
-
-          state.activeKeys = [...CORE_KEYS, ...uniqueExtras];
-          uniqueExtras.forEach(k => {
-            if (state.amounts[k] === undefined) state.amounts[k] = 0;
-          });
+          window.history.replaceState(null, '', url.toString());
         } catch (e) {
-          // Ignora cookie malformado
+          // Ignora caso o ambiente (ex.: iframe restrito) bloqueie replaceState
         }
       }
 
@@ -1475,6 +1492,7 @@
               setStatus('ok', `Conectado • ${leagueName} (${parsed.foundCount} moedas)`);
               updateTimestampLabel();
               updateDebugPanel(attempt.url, `${response.status} OK`, attempt.label, data, parsed.detectedKeys);
+              resolveExtraCurrenciesFromUrl();
               recalculateAll();
               renderAll();
               showToast(`Cotações atualizadas (${attempt.label})!`);
@@ -1608,6 +1626,8 @@
           const isLinkedActive = state.mode === 'converter' && !state.independentCards && state.activeSourceKey === key;
           card.className = 'currency-card' + (isLinkedActive ? ' active-source' : '');
           card.dataset.key = key;
+          card.dataset.theme = item.theme || 'extra';
+
           const shortName = item.name.replace(' Orb', '');
           const unitPrefix = shortName.length > 16 ? '1 un.' : `1 ${shortName}`;
           const unitLabel = key === 'exalted'
@@ -1828,7 +1848,7 @@
           state.activeKeys = state.activeKeys.filter(k => k !== key);
           delete state.amounts[key];
           if (state.activeSourceKey === key) state.activeSourceKey = 'divine';
-          saveExtraCurrencies();
+          syncUrlWithExtraCurrencies();
           recalculateAll();
           renderAll();
           return;
@@ -1918,6 +1938,7 @@
             setStatus('ok', `JSON aplicado • ${parsed.foundCount} moedas`);
             updateTimestampLabel();
             updateDebugPanel('JSON Colado Manualmente', '200 OK', 'JSON Colado', data, parsed.detectedKeys);
+            resolveExtraCurrenciesFromUrl();
             recalculateAll();
             renderAll();
             dom.pasteJsonModal.classList.remove('open');
@@ -1967,6 +1988,11 @@
         dom.currencySearchInput.focus();
       });
 
+      dom.btnShareLink.addEventListener('click', () => {
+        syncUrlWithExtraCurrencies();
+        copyTextToClipboard(window.location.href);
+      });
+
       dom.currencySearchInput.addEventListener('input', (e) => {
         renderCurrencyPicker(e.target.value);
       });
@@ -1978,7 +2004,7 @@
         if (!state.activeKeys.includes(key)) {
           state.activeKeys.push(key);
           state.amounts[key] = 0;
-          saveExtraCurrencies();
+          syncUrlWithExtraCurrencies();
           if (state.mode === 'converter') recalculateAll();
           renderAll();
           showToast(`${state.catalog[key]?.name || key} adicionada!`);
@@ -2087,7 +2113,8 @@
          ======================================================================== */
       updateActiveUrlDisplay();
       loadCache();
-      loadExtraCurrencies();
+      readExtraTokensFromUrl();
+      resolveExtraCurrenciesFromUrl();
       recalculateAll();
       renderAll();
       fetchRates();
