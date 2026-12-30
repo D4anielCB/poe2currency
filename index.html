@@ -596,6 +596,24 @@
 
     input.equiv-num-input::placeholder { color: var(--text-muted); }
 
+    .equiv-icon {
+      width: 22px;
+      height: 22px;
+      margin-left: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .equiv-icon img,
+    .equiv-icon svg {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      display: block;
+    }
+
     .equiv-name {
       color: var(--text-secondary);
       font-size: 0.78rem;
@@ -1602,6 +1620,9 @@
             const targetItem = state.catalog[targetKey];
             const targetLabel = targetItem ? targetItem.name.replace(' Orb', '') : targetKey;
             const converted = convertValue(amount, key, targetKey);
+            const targetIconHtml = targetItem?.icon
+              ? `<img src="${escapeHtml(targetItem.icon)}" alt="" data-fallback-key="${escapeHtml(targetKey)}" />`
+              : getFallbackSvg(targetKey);
             return `
               <div class="equiv-row">
                 <div class="equiv-value">
@@ -1618,6 +1639,7 @@
                     title="Editar valor em ${escapeHtml(targetLabel)} apenas nesta janela"
                     aria-label="Equivalente em ${escapeHtml(targetLabel)} na janela de ${escapeHtml(item.name)}"
                   />
+                  <span class="equiv-icon" aria-hidden="true">${targetIconHtml}</span>
                   <span class="equiv-name" title="${escapeHtml(targetItem ? targetItem.name : targetKey)}">${escapeHtml(targetLabel)}</span>
                 </div>
               </div>
