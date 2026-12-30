@@ -1594,12 +1594,6 @@
           card.dataset.key = key;
           card.dataset.theme = item.theme || 'extra';
 
-          const shortName = item.name.replace(' Orb', '');
-          const unitPrefix = shortName.length > 16 ? '1 un.' : `1 ${shortName}`;
-          const unitLabel = key === 'exalted'
-            ? `1 Exalted = ${formatNumber(convertValue(1, 'exalted', 'chaos'))} Chaos`
-            : `${unitPrefix} = ${formatNumber(item.exaltedValue)} Exalted | ${formatNumber(convertValue(1, key, 'chaos'))} Chaos`;
-
           const iconHtml = item.icon
             ? `<img src="${escapeHtml(item.icon)}" alt="${escapeHtml(item.name)}" data-fallback-key="${escapeHtml(key)}" />`
             : getFallbackSvg(key);
@@ -1636,8 +1630,8 @@
                 <div class="orb-icon-wrap">${iconHtml}</div>
                 <div class="card-title-group">
                   <h2 class="card-title" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</h2>
-                  <span class="card-unit-rate tabular" data-open-manual="true" title="Clique para editar taxas manualmente">
-                    ${unitLabel} ✎
+                  <span class="card-unit-rate" data-open-manual="true" title="Clique para editar taxas manualmente">
+                    Editar Taxas ✎
                   </span>
                 </div>
               </div>
