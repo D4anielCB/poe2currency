@@ -543,25 +543,6 @@
     .amount-input::-webkit-outer-spin-button, .amount-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .amount-input[type=number] { -moz-appearance: textfield; }
 
-    .quick-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-
-    .quick-btn {
-      flex: 1;
-      min-width: 44px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      border-radius: var(--radius-sm);
-      padding: 5px 8px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .quick-btn:hover { background: var(--card-accent-bg); border-color: var(--card-accent); color: var(--text-primary); }
-    .quick-btn.clear-btn:hover { background: rgba(217, 92, 92, 0.12); border-color: rgba(217, 92, 92, 0.5); color: #f09595; }
-
     .equivalents-box { border-top: 1px solid var(--border-subtle); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
     .equivalents-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 600; }
 
@@ -627,21 +608,6 @@
       min-width: 0;
       flex: 1;
     }
-
-    .copy-btn {
-      background: transparent;
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      border-radius: 5px;
-      padding: 4px 8px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      flex-shrink: 0;
-    }
-
-    .copy-btn:hover { border-color: var(--border-gold); color: var(--accent-divine); background: rgba(200, 164, 93, 0.1); }
 
     .stash-summary {
       display: none;
@@ -883,8 +849,8 @@
     <section class="rates-strip" aria-label="Resumo das taxas unitárias">
       <div class="rates-list tabular" id="ratesSummaryList"><span class="rate-chip">Carregando taxas...</span></div>
       <div class="rates-controls">
-        <label id="independentToggleWrap" class="independent-toggle" title="Quando marcado, alterar o valor em uma janela não altera os valores das outras">
-          <input id="toggleIndependent" type="checkbox" />
+        <label id="independentToggleWrap" class="independent-toggle active" title="Quando marcado, alterar o valor em uma janela não altera os valores das outras">
+          <input id="toggleIndependent" type="checkbox" checked />
           <span class="toggle-check-box" aria-hidden="true"></span>
           <span>Janelas independentes</span>
         </label>
@@ -1021,12 +987,12 @@
 
       const state = {
         mode: 'converter', // 'converter' | 'stash'
-        independentCards: false, // false = vinculadas | true = independentes
+        independentCards: true, // false = vinculadas | true = independentes
         league: 'Conquerors of Wraeclast',
         activeKeys: [...CORE_KEYS],
         urlRequestedTokens: [], // IDs (ou chaves) lidos da URL para resolver após carregar a API
         catalog: cloneFallbackCatalog(),
-        amounts: { exalted: 0, chaos: 0, divine: 1 },
+        amounts: { exalted: 1, chaos: 1, divine: 1 },
         saved: {},
         activeSourceKey: 'divine',
         lastUpdated: null,
@@ -1642,7 +1608,6 @@
             const targetItem = state.catalog[targetKey];
             const targetLabel = targetItem ? targetItem.name.replace(' Orb', '') : targetKey;
             const converted = convertValue(amount, key, targetKey);
-            const rawCopy = converted > 0 ? Number(converted.toFixed(4)).toString() : '0';
             return `
               <div class="equiv-row">
                 <div class="equiv-value">
@@ -1661,7 +1626,6 @@
                   />
                   <span class="equiv-name" title="${escapeHtml(targetItem ? targetItem.name : targetKey)}">${escapeHtml(targetLabel)}</span>
                 </div>
-                <button class="copy-btn" type="button" data-copy-val="${rawCopy}" title="Copiar valor">Copiar</button>
               </div>
             `;
           }).join('');
@@ -1692,12 +1656,6 @@
                   autocomplete="off"
                   aria-label="Quantidade de ${escapeHtml(item.name)}"
                 />
-              </div>
-              <div class="quick-actions">
-                <button class="quick-btn" type="button" data-quick-key="${escapeHtml(key)}" data-delta="1">+1</button>
-                <button class="quick-btn" type="button" data-quick-key="${escapeHtml(key)}" data-delta="10">+10</button>
-                <button class="quick-btn" type="button" data-quick-key="${escapeHtml(key)}" data-delta="100">+100</button>
-                <button class="quick-btn clear-btn" type="button" data-clear-key="${escapeHtml(key)}">Limpar</button>
               </div>
             </div>
 
@@ -1735,14 +1693,8 @@
         equivTargets.forEach(targetKey => {
           const converted = convertValue(amount, key, targetKey);
           const numEl = card.querySelector(`input[data-equiv-for="${safeKey}"][data-equiv-target="${escapeSelector(targetKey)}"]`);
-          if (numEl) {
-            if (targetKey !== skipEquivTarget) {
-              numEl.value = formatInputNumber(converted);
-            }
-            const copyBtn = numEl.closest('.equiv-row')?.querySelector('.copy-btn');
-            if (copyBtn) {
-              copyBtn.dataset.copyVal = converted > 0 ? Number(converted.toFixed(4)).toString() : '0';
-            }
+          if (numEl && targetKey !== skipEquivTarget) {
+            numEl.value = formatInputNumber(converted);
           }
         });
       }
@@ -1788,11 +1740,6 @@
             syncActiveClass: false
           });
 
-          const copyBtn = equivInput.closest('.equiv-row')?.querySelector('.copy-btn');
-          if (copyBtn) {
-            copyBtn.dataset.copyVal = targetVal > 0 ? Number(targetVal.toFixed(4)).toString() : '0';
-          }
-
           renderStashSummary();
           return;
         }
@@ -1811,37 +1758,6 @@
       });
 
       dom.cardsGrid.addEventListener('click', (e) => {
-        const quickBtn = e.target.closest('[data-quick-key]');
-        if (quickBtn) {
-          const key = quickBtn.dataset.quickKey;
-          const delta = Number(quickBtn.dataset.delta) || 0;
-          state.amounts[key] = (Number(state.amounts[key]) || 0) + delta;
-          state.activeSourceKey = key;
-          if (state.mode === 'converter' && !state.independentCards) {
-            recalculateAll();
-          }
-          updateCardValuesInPlace();
-          return;
-        }
-
-        const clearBtn = e.target.closest('[data-clear-key]');
-        if (clearBtn) {
-          const key = clearBtn.dataset.clearKey;
-          state.amounts[key] = 0;
-          state.activeSourceKey = key;
-          if (state.mode === 'converter' && !state.independentCards) {
-            recalculateAll();
-          }
-          updateCardValuesInPlace();
-          return;
-        }
-
-        const copyBtn = e.target.closest('.copy-btn');
-        if (copyBtn) {
-          copyTextToClipboard(copyBtn.dataset.copyVal || '0');
-          return;
-        }
-
         const removeBtn = e.target.closest('[data-remove-key]');
         if (removeBtn) {
           const key = removeBtn.dataset.removeKey;
@@ -2111,6 +2027,8 @@
       /* ========================================================================
          INICIALIZAÇÃO
          ======================================================================== */
+      dom.toggleIndependent.checked = state.independentCards;
+      dom.independentToggleWrap.classList.toggle('active', state.independentCards);
       updateActiveUrlDisplay();
       loadCache();
       readExtraTokensFromUrl();
