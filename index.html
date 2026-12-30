@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PoE 2 Currency Converter — poe.watch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-obsidian: #0d0c0b;
+      --bg-surface: #161412;
+      --bg-surface-elevated: #1c1916;
+      --bg-input: #0f0e0d;
+      --border-subtle: #26211c;
+      --border-bronze: #2e2822;
+      --border-gold: #c8a45d;
+      --border-gold-soft: rgba(200, 164, 93, 0.35);
+      --text-primary: #ece6da;
+      --text-secondary: #a89f91;
+      --text-muted: #70685c;
+      --accent-exalted: #e0b96a;
+      --accent-exalted-bg: rgba(224, 185, 106, 0.11);
+      --accent-chaos: #a78bfa;
+      --accent-chaos-bg: rgba(167, 139, 250, 0.11);
+      --accent-divine: #c8a45d;
+      --accent-divine-bg: rgba(200, 164, 93, 0.14);
+      --accent-extra: #b8895c;
+      --status-ok: #5db87a;
+      --status-warn: #e0a63b;
+      --status-err: #d95c5c;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 235, 195, 0.06);
+      --shadow-glow-gold: 0 0 24px rgba(200, 164, 93, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(200, 164, 93, 0.09), transparent 65%),
+        radial-gradient(circle at 85% 90%, rgba(120, 78, 35, 0.07), transparent 50%);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    @media (min-width: 768px) {
+      .container { padding: 32px 24px 64px; }
+    }
+
+    .header {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border-bronze);
+      margin-bottom: 22px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-emblem {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(145deg, #241d15, #120f0d);
+      border: 1px solid var(--border-gold-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-glow-gold);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.25rem, 2.5vw, 1.7rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--accent-divine);
+      line-height: 1.2;
+    }
+
+    .brand p { font-size: 0.82rem; color: var(--text-secondary); margin-top: 2px; }
+
+    .mode-toggle {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-bronze);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-btn:hover { color: var(--text-primary); }
+
+    .mode-btn.active {
+      background: linear-gradient(180deg, #292219, #1b1611);
+      border-color: var(--border-gold-soft);
+      color: var(--accent-divine);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .league-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .league-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .league-input { flex: 1; min-width: 200px; max-width: 300px; }
+
+    .active-url-bar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      margin-top: 4px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .active-url-link {
+      color: var(--accent-exalted);
+      text-decoration: none;
+      word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+    }
+
+    .active-url-link:hover { text-decoration: underline; }
+
+    .field-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    select, input[type="text"], input[type="number"] {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-bronze);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      padding: 8px 12px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    select:focus, input[type="text"]:focus, input[type="number"]:focus {
+      border-color: var(--border-gold);
+      box-shadow: 0 0 0 2px rgba(200, 164, 93, 0.16);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-bronze);
+      background: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) { border-color: var(--border-gold); background: #241f18; }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #3a2e1d, #241c12);
+      border-color: var(--border-gold-soft);
+      color: var(--accent-divine);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #493923, #2d2316);
+      border-color: var(--border-gold);
+      box-shadow: var(--shadow-glow-gold);
+    }
+
+    .btn-sm { padding: 5px 10px; font-size: 0.76rem; }
+
+    #refreshIcon { display: inline-block; }
+    #refreshIcon.spinning { animation: spin 0.9s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .api-status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
+    .status-dot.ok { background: var(--status-ok); box-shadow: 0 0 8px rgba(93, 184, 122, 0.6); }
+    .status-dot.warn { background: var(--status-warn); box-shadow: 0 0 8px rgba(224, 166, 59, 0.6); }
+    .status-dot.err { background: var(--status-err); box-shadow: 0 0 8px rgba(217, 92, 92, 0.6); }
+    .status-dot.loading { background: var(--border-gold); animation: pulse 1s infinite ease-in-out; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .alert-banner {
+      display: none;
+      margin-bottom: 18px;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(224, 166, 59, 0.08);
+      border: 1px solid rgba(224, 166, 59, 0.35);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .alert-banner.visible { display: flex; }
+    .alert-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .rates-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(90deg, rgba(200, 164, 93, 0.06), rgba(20, 18, 24, 0.9), rgba(200, 164, 93, 0.06));
+      border: 1px solid var(--border-bronze);
+      border-radius: var(--radius-md);
+      padding: 11px 16px;
+      margin-bottom: 22px;
+    }
+
+    .rates-list { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; font-size: 0.86rem; }
+    .rate-chip { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); }
+    .rate-chip strong { color: var(--text-primary); font-weight: 600; }
+    .rate-chip .highlight-div { color: var(--accent-divine); }
+    .rate-chip .highlight-ex { color: var(--accent-exalted); }
+    .rate-chip .highlight-ch { color: var(--accent-chaos); }
+
+    .rate-edit-trigger {
+      background: transparent;
+      border: 1px dashed var(--border-gold-soft);
+      color: var(--border-gold);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .rate-edit-trigger:hover { background: rgba(200, 164, 93, 0.12); border-style: solid; }
+
+    .rates-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Botão marcável: Janelas vinculadas vs independentes */
+    .independent-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-bronze);
+      background: var(--bg-surface-elevated);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    .independent-toggle:hover {
+      border-color: var(--border-gold-soft);
+      color: var(--text-primary);
+    }
+
+    .independent-toggle.active {
+      background: linear-gradient(180deg, #33291b, #201911);
+      border-color: var(--border-gold);
+      color: var(--accent-divine);
+      box-shadow: 0 0 14px rgba(200, 164, 93, 0.16);
+    }
+
+    .independent-toggle.hidden {
+      display: none;
+    }
+
+    .independent-toggle input[type="checkbox"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .toggle-check-box {
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      border: 1.5px solid var(--text-muted);
+      background: var(--bg-input);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .independent-toggle.active .toggle-check-box {
+      border-color: var(--accent-divine);
+      background: var(--accent-divine);
+    }
+
+    .independent-toggle.active .toggle-check-box::after {
+      content: '✓';
+      color: #14100a;
+      font-size: 0.7rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    @media (min-width: 860px) {
+      .cards-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .currency-card {
+      position: relative;
+      background: linear-gradient(180deg, var(--bg-surface-elevated), var(--bg-surface));
+      border: 1px solid var(--border-bronze);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: border-color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+    }
+
+    .currency-card:hover { border-color: rgba(200, 164, 93, 0.45); }
+
+    .currency-card.active-source {
+      border-color: var(--card-accent, var(--border-gold));
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 22px var(--card-accent-bg, rgba(200, 164, 93, 0.15));
+    }
+
+    .currency-card[data-theme="exalted"] { --card-accent: var(--accent-exalted); --card-accent-bg: var(--accent-exalted-bg); }
+    .currency-card[data-theme="chaos"] { --card-accent: var(--accent-chaos); --card-accent-bg: var(--accent-chaos-bg); }
+    .currency-card[data-theme="divine"] { --card-accent: var(--accent-divine); --card-accent-bg: var(--accent-divine-bg); }
+    .currency-card[data-theme="extra"] { --card-accent: var(--accent-extra); --card-accent-bg: rgba(184, 137, 92, 0.12); }
+
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .card-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+    .orb-icon-wrap {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, var(--card-accent-bg), #0b0a0d 80%);
+      border: 1px solid var(--card-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.7);
+    }
+
+    .orb-icon-wrap img { width: 38px; height: 38px; object-fit: contain; }
+    .orb-icon-wrap svg { width: 34px; height: 34px; }
+
+    .card-title-group { min-width: 0; }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--card-accent);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-unit-rate {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+      border-bottom: 1px dotted transparent;
+    }
+
+    .card-unit-rate:hover { color: var(--text-primary); border-bottom-color: var(--border-gold); }
+
+    .remove-card-btn {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      transition: all 0.2s ease;
+    }
+
+    .remove-card-btn:hover { color: var(--status-err); border-color: var(--status-err); background: rgba(217, 92, 92, 0.1); }
+
+    .amount-box { display: flex; flex-direction: column; gap: 8px; }
+    .amount-input-wrap { position: relative; display: flex; align-items: center; }
+
+    .amount-input {
+      width: 100%;
+      font-size: 1.65rem;
+      font-weight: 700;
+      padding: 13px 16px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-bronze);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+
+    .amount-input:focus { border-color: var(--card-accent); box-shadow: 0 0 0 3px var(--card-accent-bg); }
+    .amount-input::-webkit-outer-spin-button, .amount-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .amount-input[type=number] { -moz-appearance: textfield; }
+
+    .quick-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .quick-btn {
+      flex: 1;
+      min-width: 44px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quick-btn:hover { background: var(--card-accent-bg); border-color: var(--card-accent); color: var(--text-primary); }
+    .quick-btn.clear-btn:hover { background: rgba(217, 92, 92, 0.12); border-color: rgba(217, 92, 92, 0.5); color: #f09595; }
+
+    .equivalents-box { border-top: 1px solid var(--border-subtle); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .equivalents-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 600; }
+
+    .equiv-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      font-size: 0.9rem;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .equiv-row:focus-within {
+      border-color: var(--card-accent, var(--border-gold));
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    .equiv-value { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+
+    input.equiv-num-input {
+      width: 88px;
+      min-width: 56px;
+      flex: 0 1 96px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 4px 7px;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    input.equiv-num-input:hover {
+      border-color: var(--border-bronze);
+      background: var(--bg-input);
+    }
+
+    input.equiv-num-input:focus {
+      border-color: var(--card-accent, var(--border-gold));
+      background: var(--bg-input);
+      box-shadow: 0 0 0 2px var(--card-accent-bg, rgba(200, 164, 93, 0.16));
+    }
+
+    input.equiv-num-input::placeholder { color: var(--text-muted); }
+
+    .equiv-name {
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .copy-btn {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover { border-color: var(--border-gold); color: var(--accent-divine); background: rgba(200, 164, 93, 0.1); }
+
+    .stash-summary {
+      display: none;
+      background: linear-gradient(135deg, #1c1712, #141218 65%);
+      border: 1px solid var(--border-gold-soft);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-card), var(--shadow-glow-gold);
+    }
+
+    .stash-summary.visible { display: block; }
+    .stash-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .stash-header h2 { font-family: var(--font-display); font-size: 1.1rem; color: var(--accent-divine); letter-spacing: 0.04em; }
+
+    .stash-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 680px) { .stash-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .stash-metric {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-bronze);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stash-metric-label { font-size: 0.78rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.06em; }
+    .stash-metric-val { font-size: 1.45rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    .add-currency-row { display: flex; justify-content: center; margin-bottom: 32px; }
+
+    .btn-add-currency {
+      background: rgba(20, 18, 24, 0.8);
+      border: 1px dashed var(--border-gold-soft);
+      color: var(--text-secondary);
+      padding: 11px 22px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-add-currency:hover { border-color: var(--border-gold); border-style: solid; color: var(--accent-divine); background: rgba(200, 164, 93, 0.08); }
+
+    .footer { border-top: 1px solid var(--border-subtle); padding-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .footer-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.8rem; color: var(--text-muted); }
+    .footer a { color: var(--border-gold); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+
+    details.debug-panel { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; }
+    details.debug-panel summary { padding: 10px 14px; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); cursor: pointer; user-select: none; list-style: none; display: flex; align-items: center; justify-content: space-between; }
+    details.debug-panel summary:hover { color: var(--text-primary); }
+    .debug-content { padding: 12px 14px 14px; border-top: 1px solid var(--border-subtle); font-size: 0.78rem; display: flex; flex-direction: column; gap: 8px; }
+    .debug-meta { display: flex; flex-wrap: wrap; gap: 14px; color: var(--text-secondary); }
+    .debug-meta code { color: var(--accent-divine); background: rgba(0, 0, 0, 0.35); padding: 2px 6px; border-radius: 4px; word-break: break-all; }
+
+    .debug-pre {
+      background: #0a090c;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      max-height: 240px;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      color: #c5bdb0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-gold-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 85vh;
+    }
+
+    .modal-header { padding: 16px 18px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; }
+    .modal-header h3 { font-family: var(--font-display); font-size: 1.05rem; color: var(--accent-divine); }
+    .modal-close { background: transparent; border: none; color: var(--text-secondary); font-size: 1.4rem; cursor: pointer; line-height: 1; padding: 2px 6px; }
+    .modal-close:hover { color: var(--text-primary); }
+    .modal-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .modal-footer { padding: 12px 18px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: flex-end; gap: 8px; }
+
+    .currency-picker-list { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; }
+
+    .picker-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .picker-item:hover { border-color: var(--border-gold); background: #1a1612; }
+    .picker-item-left { display: flex; align-items: center; gap: 10px; }
+    .picker-item img { width: 24px; height: 24px; object-fit: contain; }
+
+    .manual-rate-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border-subtle); }
+    .manual-rate-row:last-child { border-bottom: none; }
+    .manual-rate-row input { width: 130px; text-align: right; }
+
+    .json-textarea {
+      width: 100%;
+      min-height: 180px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-bronze);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      resize: vertical;
+      outline: none;
+    }
+
+    .json-textarea:focus { border-color: var(--border-gold); }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #231d16;
+      border: 1px solid var(--border-gold);
+      color: var(--accent-divine);
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9.5" stroke="#c8a45d" stroke-width="1.5"/>
+              <path d="M12 4.5L14.5 9.5L19.5 12L14.5 14.5L12 19.5L9.5 14.5L4.5 12L9.5 9.5L12 4.5Z" fill="rgba(200,164,93,0.22)" stroke="#f5dfb0" stroke-width="1.2"/>
+              <circle cx="12" cy="12" r="2" fill="#f5dfb0"/>
+            </svg>
+          </div>
+          <div>
+            <h1>PoE 2 Currency Converter</h1>
+            <p>Cotações em tempo real via <strong>poe.watch</strong> (Exalted, Chaos &amp; Divine)</p>
+          </div>
+        </div>
+
+        <div class="mode-toggle" role="tablist" aria-label="Modo de operação">
+          <button id="btnModeConverter" class="mode-btn active" role="tab" aria-selected="true" type="button">⇄ Conversor</button>
+          <button id="btnModeStash" class="mode-btn" role="tab" aria-selected="false" type="button">❖ Carteira / Stash</button>
+        </div>
+      </div>
+
+      <div class="league-bar">
+        <div class="league-group">
+          <label for="leagueInput" class="field-label">Liga PoE 2:</label>
+          <input id="leagueInput" type="text" class="league-input" value="Conquerors of Wraeclast" list="leagueSuggestions" placeholder="Nome exato da liga..." aria-label="Nome da liga PoE 2" />
+          <datalist id="leagueSuggestions">
+            <option value="Conquerors of Wraeclast"></option>
+            <option value="Hardcore Conquerors of Wraeclast"></option>
+            <option value="Standard"></option>
+            <option value="Hardcore"></option>
+          </datalist>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <button id="btnRefresh" class="btn btn-primary" type="button"><span id="refreshIcon">↻</span> Atualizar Cotações</button>
+          <button id="btnPasteJson" class="btn" type="button" title="Colar JSON copiado da API">{ } Colar JSON da API</button>
+        </div>
+        <div class="active-url-bar">
+          <div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;">
+            <span style="color: var(--text-muted); flex-shrink: 0;">Endpoint:</span>
+            <a id="activeUrlLink" class="active-url-link" href="https://api.poe.watch/exchange/ratios?game=poe2&league=Conquerors%20of%20Wraeclast" target="_blank" rel="noopener noreferrer">
+              https://api.poe.watch/exchange/ratios?game=poe2&amp;league=Conquerors%20of%20Wraeclast
+            </a>
+          </div>
+          <button id="btnCopyUrl" class="btn btn-sm" type="button">Copiar URL</button>
+        </div>
+      </div>
+
+      <div class="api-status-row">
+        <div class="status-pill">
+          <span id="statusDot" class="status-dot loading"></span>
+          <span id="statusText">Conectando à API poe.watch...</span>
+        </div>
+        <div id="lastUpdatedText">Aguardando cotações...</div>
+      </div>
+    </header>
+
+    <div id="alertBanner" class="alert-banner" role="alert">
+      <div id="alertMessage">Não foi possível consultar a API diretamente ou via proxies CORS. Você pode colar o JSON manualmente ou editar as taxas.</div>
+      <div class="alert-actions">
+        <button id="btnOpenPasteFromAlert" class="btn btn-sm btn-primary" type="button">Colar JSON da API</button>
+        <button id="btnOpenManualFromAlert" class="btn btn-sm" type="button">Editar Taxas Manualmente</button>
+      </div>
+    </div>
+
+    <section class="rates-strip" aria-label="Resumo das taxas unitárias">
+      <div class="rates-list tabular" id="ratesSummaryList"><span class="rate-chip">Carregando taxas...</span></div>
+      <div class="rates-controls">
+        <label id="independentToggleWrap" class="independent-toggle" title="Quando marcado, alterar o valor em uma janela não altera os valores das outras">
+          <input id="toggleIndependent" type="checkbox" />
+          <span class="toggle-check-box" aria-hidden="true"></span>
+          <span>Janelas independentes</span>
+        </label>
+        <button id="btnEditRates" class="rate-edit-trigger" type="button" title="Editar cotações manualmente">✎ Editar Taxas</button>
+      </div>
+    </section>
+
+    <section id="stashSummary" class="stash-summary" aria-label="Patrimônio total combinado">
+      <div class="stash-header">
+        <h2>Patrimônio Total Combinado</h2>
+        <button id="btnClearAllStash" class="btn btn-sm" type="button">Limpar Carteira</button>
+      </div>
+      <div class="stash-grid">
+        <div class="stash-metric">
+          <span class="stash-metric-label">Total em Divine Orbs</span>
+          <span id="stashTotalDivine" class="stash-metric-val" style="color: var(--accent-divine);">0</span>
+        </div>
+        <div class="stash-metric">
+          <span class="stash-metric-label">Total em Chaos Orbs</span>
+          <span id="stashTotalChaos" class="stash-metric-val" style="color: var(--accent-chaos);">0</span>
+        </div>
+        <div class="stash-metric">
+          <span class="stash-metric-label">Total em Exalted Orbs</span>
+          <span id="stashTotalExalted" class="stash-metric-val" style="color: var(--accent-exalted);">0</span>
+        </div>
+      </div>
+    </section>
+
+    <main id="cardsGrid" class="cards-grid"></main>
+
+    <div class="add-currency-row">
+      <button id="btnAddCurrency" class="btn-add-currency" type="button">+ Adicionar outra currency</button>
+    </div>
+
+    <footer class="footer">
+      <div class="footer-top">
+        <span>Dados de mercado fornecidos por <a href="https://docs.poe.watch/#description/introduction" target="_blank" rel="noopener noreferrer">poe.watch API</a> (Path of Exile 2).</span>
+        <span>Base de cálculo interna: 1 Exalted Orb = 1.0</span>
+      </div>
+
+      <details class="debug-panel">
+        <summary>
+          <span>Inspecionar JSON da API (Debug)</span>
+          <span style="font-size: 0.72rem; color: var(--text-muted);">Expandir ▾</span>
+        </summary>
+        <div class="debug-content">
+          <div class="debug-meta">
+            <div><strong>URL:</strong> <code id="debugUrl">—</code></div>
+            <div><strong>Status HTTP:</strong> <code id="debugStatus">—</code></div>
+            <div><strong>Origem:</strong> <code id="debugSource">—</code></div>
+            <div><strong>Moedas catalogadas:</strong> <code id="debugCount">0</code></div>
+          </div>
+          <div style="color: var(--text-secondary); margin-top: 4px;">
+            <strong>Chaves detectadas:</strong> <code id="debugKeys" style="color: var(--accent-exalted);">—</code>
+          </div>
+          <pre id="debugJson" class="debug-pre">Nenhuma requisição executada ainda.</pre>
+        </div>
+      </details>
+    </footer>
+  </div>
+
+  <div id="addCurrencyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="addModalTitle">Adicionar Currency do PoE 2</h3>
+        <button class="modal-close" data-close-modal="addCurrencyModal" type="button" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input id="currencySearchInput" type="text" placeholder="Buscar currency (ex: Vaal, Regal, Mirror)..." autocomplete="off" />
+        <div id="currencyPickerList" class="currency-picker-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="manualRatesModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="manualModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="manualModalTitle">Editar Taxas Manualmente</h3>
+        <button class="modal-close" data-close-modal="manualRatesModal" type="button" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.82rem; color: var(--text-secondary);">Defina o valor em <strong>Exalted Orbs</strong> para cada currency (base: 1 Exalted = 1.0).</p>
+        <div id="manualRatesForm"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm" data-close-modal="manualRatesModal" type="button">Cancelar</button>
+        <button id="btnSaveManualRates" class="btn btn-sm btn-primary" type="button">Salvar Taxas</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pasteJsonModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pasteModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="pasteModalTitle">Colar JSON da API poe.watch</h3>
+        <button class="modal-close" data-close-modal="pasteJsonModal" type="button" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.82rem; color: var(--text-secondary);">Se o navegador bloquear a requisição por CORS, abra o endpoint no topo da página em uma nova aba, copie o JSON retornado e cole abaixo:</p>
+        <textarea id="pasteJsonInput" class="json-textarea" placeholder='Cole aqui o JSON de https://api.poe.watch/exchange/ratios?game=poe2&league=...'></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm" data-close-modal="pasteJsonModal" type="button">Cancelar</button>
+        <button id="btnApplyPastedJson" class="btn btn-sm btn-primary" type="button">Aplicar JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       POE 2 CURRENCY CONVERTER — LÓGICA PRINCIPAL E PARSER POE.WATCH
+       ========================================================================== */
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'poe2_currency_converter_cache_v3';
+      const EXTRA_CURRENCIES_COOKIE = 'poe2_extra_currencies';
+      const EXTRA_CURRENCIES_LS_KEY = 'poe2_extra_currencies_v1';
+      const CORE_KEYS = ['exalted', 'chaos', 'divine'];
+      const REQUEST_TIMEOUT_MS = 8000;
+
+      // Taxas padrão de fallback expressas em Exalted Orbs (1 Exalted = 1.0 base)
+      const DEFAULT_FALLBACK_CATALOG = {
+        exalted: { key: 'exalted', name: 'Exalted Orb', exaltedValue: 1, icon: null, theme: 'exalted' },
+        chaos:   { key: 'chaos',   name: 'Chaos Orb',   exaltedValue: 23.05, icon: null, theme: 'chaos' },
+        divine:  { key: 'divine',  name: 'Divine Orb',  exaltedValue: 374.63, icon: null, theme: 'divine' }
+      };
+
+      function cloneFallbackCatalog() {
+        return JSON.parse(JSON.stringify(DEFAULT_FALLBACK_CATALOG));
+      }
+
+      const state = {
+        mode: 'converter', // 'converter' | 'stash'
+        independentCards: false, // false = vinculadas | true = independentes
+        league: 'Conquerors of Wraeclast',
+        activeKeys: [...CORE_KEYS],
+        catalog: cloneFallbackCatalog(),
+        amounts: { exalted: 0, chaos: 0, divine: 1 },
+        saved: {},
+        activeSourceKey: 'divine',
+        lastUpdated: null,
+        sourceLabel: 'Fallback local',
+        rawItemsCount: 0
+      };
+
+      const dom = {
+        leagueInput: document.getElementById('leagueInput'),
+        activeUrlLink: document.getElementById('activeUrlLink'),
+        btnCopyUrl: document.getElementById('btnCopyUrl'),
+        btnRefresh: document.getElementById('btnRefresh'),
+        btnPasteJson: document.getElementById('btnPasteJson'),
+        refreshIcon: document.getElementById('refreshIcon'),
+        statusDot: document.getElementById('statusDot'),
+        statusText: document.getElementById('statusText'),
+        lastUpdatedText: document.getElementById('lastUpdatedText'),
+        alertBanner: document.getElementById('alertBanner'),
+        alertMessage: document.getElementById('alertMessage'),
+        btnOpenPasteFromAlert: document.getElementById('btnOpenPasteFromAlert'),
+        btnOpenManualFromAlert: document.getElementById('btnOpenManualFromAlert'),
+        ratesSummaryList: document.getElementById('ratesSummaryList'),
+        independentToggleWrap: document.getElementById('independentToggleWrap'),
+        toggleIndependent: document.getElementById('toggleIndependent'),
+        btnEditRates: document.getElementById('btnEditRates'),
+        btnModeConverter: document.getElementById('btnModeConverter'),
+        btnModeStash: document.getElementById('btnModeStash'),
+        stashSummary: document.getElementById('stashSummary'),
+        stashTotalDivine: document.getElementById('stashTotalDivine'),
+        stashTotalChaos: document.getElementById('stashTotalChaos'),
+        stashTotalExalted: document.getElementById('stashTotalExalted'),
+        btnClearAllStash: document.getElementById('btnClearAllStash'),
+        cardsGrid: document.getElementById('cardsGrid'),
+        btnAddCurrency: document.getElementById('btnAddCurrency'),
+        debugUrl: document.getElementById('debugUrl'),
+        debugStatus: document.getElementById('debugStatus'),
+        debugSource: document.getElementById('debugSource'),
+        debugCount: document.getElementById('debugCount'),
+        debugKeys: document.getElementById('debugKeys'),
+        debugJson: document.getElementById('debugJson'),
+        addCurrencyModal: document.getElementById('addCurrencyModal'),
+        currencySearchInput: document.getElementById('currencySearchInput'),
+        currencyPickerList: document.getElementById('currencyPickerList'),
+        manualRatesModal: document.getElementById('manualRatesModal'),
+        manualRatesForm: document.getElementById('manualRatesForm'),
+        btnSaveManualRates: document.getElementById('btnSaveManualRates'),
+        pasteJsonModal: document.getElementById('pasteJsonModal'),
+        pasteJsonInput: document.getElementById('pasteJsonInput'),
+        btnApplyPastedJson: document.getElementById('btnApplyPastedJson'),
+        toast: document.getElementById('toast')
+      };
+
+      /* ========================================================================
+         SVGs TEMÁTICOS DE FALLBACK (EXALTED, CHAOS, DIVINE E GENÉRICO)
+         ======================================================================== */
+      function getFallbackSvg(key) {
+        if (key === 'exalted') {
+          return `
+            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <defs>
+                <radialGradient id="exG" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#ffe194"/>
+                  <stop offset="55%" stop-color="#d89228"/>
+                  <stop offset="100%" stop-color="#5c360b"/>
+                </radialGradient>
+              </defs>
+              <circle cx="24" cy="24" r="18" fill="url(#exG)" stroke="#f6c76b" stroke-width="1.5"/>
+              <path d="M17 20C17 17 20 15 24 15C28 15 31 17 31 20" stroke="#3b2005" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="19" cy="22" r="2.2" fill="#2a1604"/>
+              <circle cx="29" cy="22" r="2.2" fill="#2a1604"/>
+              <path d="M24 23V29M18 32C20 34 28 34 30 32" stroke="#2a1604" stroke-width="2" stroke-linecap="round"/>
+              <path d="M24 8L26.5 13H21.5L24 8Z" fill="#ffe8a8"/>
+            </svg>`;
+        }
+        if (key === 'chaos') {
+          return `
+            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <defs>
+                <radialGradient id="chG" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#ddd6fe"/>
+                  <stop offset="55%" stop-color="#8b5cf6"/>
+                  <stop offset="100%" stop-color="#2e1065"/>
+                </radialGradient>
+              </defs>
+              <circle cx="24" cy="24" r="18" fill="url(#chG)" stroke="#c4b5fd" stroke-width="1.5"/>
+              <circle cx="18" cy="21" r="2.6" fill="#18122b"/>
+              <circle cx="30" cy="21" r="2.6" fill="#18122b"/>
+              <path d="M15 29C18 26 21 32 24 29C27 26 30 32 33 29" stroke="#18122b" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M24 12L26 16H22L24 12Z" fill="#ede9fe"/>
+            </svg>`;
+        }
+        if (key === 'divine') {
+          return `
+            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <defs>
+                <radialGradient id="dvG" cx="35%" cy="28%" r="70%">
+                  <stop offset="0%" stop-color="#fff9e6"/>
+                  <stop offset="50%" stop-color="#e5c88b"/>
+                  <stop offset="100%" stop-color="#6e5324"/>
+                </radialGradient>
+              </defs>
+              <circle cx="24" cy="24" r="18" fill="url(#dvG)" stroke="#fff0c9" stroke-width="1.6"/>
+              <path d="M24 10V38M14 24H34" stroke="rgba(90,62,20,0.45)" stroke-width="1.5"/>
+              <circle cx="19" cy="21" r="2" fill="#4a3310"/>
+              <circle cx="29" cy="21" r="2" fill="#4a3310"/>
+              <path d="M19 30C21.5 32.5 26.5 32.5 29 30" stroke="#4a3310" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="24" cy="24" r="13" stroke="rgba(255,248,225,0.5)" stroke-width="1" stroke-dasharray="3 3"/>
+            </svg>`;
+        }
+        return `
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <circle cx="24" cy="24" r="17" fill="#2a2118" stroke="#c8a45d" stroke-width="1.6"/>
+            <path d="M24 13L31 24L24 35L17 24L24 13Z" fill="rgba(200,164,93,0.28)" stroke="#e5c88b" stroke-width="1.5"/>
+          </svg>`;
+      }
+
+      /* ========================================================================
+         NORMALIZAÇÃO DE NOMES E FORMATAÇÃO NUMÉRICA
+         ======================================================================== */
+      function normalizeCurrencyKey(rawName) {
+        if (!rawName || typeof rawName !== 'string') return '';
+        const clean = rawName.trim().toLowerCase();
+        if (clean === 'divine' || clean === 'divine orb' || clean === 'div' || clean === 'divines') return 'divine';
+        if (clean === 'chaos' || clean === 'chaos orb' || clean === 'c') return 'chaos';
+        if (clean === 'exalted' || clean === 'exalted orb' || clean === 'ex' || clean === 'exa' || clean === 'exalts') return 'exalted';
+        if (clean === 'vaal' || clean === 'vaal orb') return 'vaal';
+        if (clean === 'regal' || clean === 'regal orb') return 'regal';
+        if (clean === 'orb of annulment' || clean === 'annul' || clean === 'annulment') return 'annul';
+        if (clean === 'orb of chance' || clean === 'chance') return 'chance';
+        if (clean === 'orb of alchemy' || clean === 'alchemy' || clean === 'alch') return 'alchemy';
+        if (clean === 'mirror of kalandra' || clean === 'mirror') return 'mirror';
+        return clean.replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+      }
+
+      function formatDisplayName(key, rawName) {
+        if (key === 'exalted') return 'Exalted Orb';
+        if (key === 'chaos') return 'Chaos Orb';
+        if (key === 'divine') return 'Divine Orb';
+        return rawName || key;
+      }
+
+      function formatNumber(num) {
+        if (!Number.isFinite(num) || num === 0) return '0';
+        const abs = Math.abs(num);
+        let maxDecimals = 2;
+        if (abs < 0.01) maxDecimals = 4;
+        else if (abs < 1) maxDecimals = 3;
+        else if (abs >= 1000) maxDecimals = 1;
+
+        return num.toLocaleString('pt-BR', {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: maxDecimals
+        });
+      }
+
+      function formatInputNumber(num) {
+        if (!Number.isFinite(num) || num === 0) return '';
+        const abs = Math.abs(num);
+        const decimals = abs < 0.1 ? 4 : abs < 10 ? 3 : 2;
+        return Number(num.toFixed(decimals)).toString();
+      }
+
+      // Aceita formatos como "1.000,5" ou "1000.5"
+      function parseDecimalInput(raw) {
+        if (typeof raw !== 'string') return 0;
+        let normalized = raw.trim().replace(/\s+/g, '');
+        if (normalized.includes(',')) {
+          normalized = normalized.replace(/\./g, '').replace(',', '.');
+        }
+        const val = parseFloat(normalized);
+        return Number.isFinite(val) && val >= 0 ? val : 0;
+      }
+
+      /* ========================================================================
+         PARSER PARA /exchange/ratios (poe.watch PoE 2)
+         Normaliza todas as currencies para base comum: 1 Exalted Orb = 1.0
+         ======================================================================== */
+      function parsePoeWatchResponse(payload) {
+        const records = Array.isArray(payload) ? payload : (payload?.items || []);
+        const toTime = v => Number(v) || Date.parse(v) || 0;
+        const perDivine = side => {
+          const x = records
+            .map(i => i?.[side])
+            .filter(v => v && v[side + 'Value'] > 0 && v.divineValue > 0)
+            .sort((a, b) => toTime(b.lastTradeAt) - toTime(a.lastTradeAt))[0];
+          return x ? x[side + 'Value'] / x.divineValue : null;
+        };
+
+        const ex = perDivine('exalted');
+        const ch = perDivine('chaos');
+        const catalog = {};
+
+        if (ex && ch) {
+          for (const item of records) {
+            if (!item?.name || !(item.price?.divine > 0)) continue;
+            const key = normalizeCurrencyKey(item.name);
+            catalog[key] = {
+              key,
+              name: item.name,
+              exaltedValue: item.price.divine * ex,
+              icon: item.icon || null,
+              theme: CORE_KEYS.includes(key) ? key : 'extra'
+            };
+          }
+          const core = { exalted: 1, chaos: ex / ch, divine: ex };
+          for (const key of CORE_KEYS) {
+            catalog[key] = {
+              key,
+              name: formatDisplayName(key),
+              theme: key,
+              icon: catalog[key]?.icon || null,
+              exaltedValue: core[key]
+            };
+          }
+        }
+
+        return {
+          catalog,
+          foundCount: Object.keys(catalog).length,
+          rawItemsCount: records.length,
+          detectedKeys: records[0] ? Object.keys(records[0]) : []
+        };
+      }
+
+      /* ========================================================================
+         INTEGRAÇÃO COM A API POE.WATCH + CASCATA DE PROXIES CORS + CACHE
+         ======================================================================== */
+      function buildEndpointUrl(leagueName) {
+        return `https://api.poe.watch/exchange/ratios?game=poe2&league=${encodeURIComponent(leagueName)}`;
+      }
+
+      function updateActiveUrlDisplay() {
+        const leagueName = getSelectedLeague();
+        const url = buildEndpointUrl(leagueName);
+        dom.activeUrlLink.href = url;
+        dom.activeUrlLink.textContent = url;
+      }
+
+      function setStatus(type, text) {
+        dom.statusDot.className = 'status-dot ' + type;
+        dom.statusText.textContent = text;
+      }
+
+      function setLoadingState(isLoading) {
+        dom.btnRefresh.disabled = isLoading;
+        dom.refreshIcon.classList.toggle('spinning', isLoading);
+      }
+
+      function updateDebugPanel(url, status, source, rawData, detectedKeys = []) {
+        dom.debugUrl.textContent = url || '—';
+        dom.debugStatus.textContent = status || '—';
+        dom.debugSource.textContent = source || '—';
+        dom.debugCount.textContent = Object.keys(state.catalog).length;
+        dom.debugKeys.textContent = detectedKeys.length ? detectedKeys.join(', ') : '—';
+
+        const normalizedPreview = {
+          exalted: state.catalog.exalted?.exaltedValue,
+          chaos: state.catalog.chaos?.exaltedValue,
+          divine: state.catalog.divine?.exaltedValue
+        };
+
+        try {
+          let sampleRaw = rawData;
+          if (Array.isArray(rawData)) {
+            sampleRaw = rawData.slice(0, 4);
+          } else if (rawData && Array.isArray(rawData.items)) {
+            sampleRaw = { ...rawData, items: rawData.items.slice(0, 4) };
+          }
+          const text = JSON.stringify({
+            taxas_normalizadas_base_exalted: normalizedPreview,
+            amostra_resposta_bruta: sampleRaw
+          }, null, 2);
+          dom.debugJson.textContent = text.length > 4800
+            ? text.slice(0, 4800) + '\n\n... [truncado para visualização]'
+            : text;
+        } catch (e) {
+          dom.debugJson.textContent = String(rawData);
+        }
+      }
+
+      function saveCache() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            league: state.league,
+            catalog: state.catalog,
+            timestamp: Date.now()
+          }));
+        } catch (e) {
+          // Ignora erros de quota/storage privado
+        }
+      }
+
+      function loadCache() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !parsed.catalog || typeof parsed.catalog !== 'object') return false;
+
+          const sanitized = {};
+          for (const [k, item] of Object.entries(parsed.catalog)) {
+            if (item && Number.isFinite(Number(item.exaltedValue)) && Number(item.exaltedValue) > 0) {
+              sanitized[k] = {
+                ...item,
+                key: k,
+                exaltedValue: Number(item.exaltedValue),
+                theme: CORE_KEYS.includes(k) ? k : (item.theme || 'extra')
+              };
+            }
+          }
+
+          if (sanitized.divine && sanitized.exalted && sanitized.chaos) {
+            state.catalog = { ...cloneFallbackCatalog(), ...sanitized };
+            state.lastUpdated = parsed.timestamp ? new Date(parsed.timestamp) : null;
+            state.sourceLabel = parsed.league ? `Cache local (${parsed.league})` : 'Cache local';
+            return true;
+          }
+        } catch (e) {
+          return false;
+        }
+        return false;
+      }
+
+      /* ========================================================================
+         PERSISTÊNCIA DAS CURRENCIES EXTRAS POR COOKIE (+ FALLBACK LOCALSTORAGE)
+         ======================================================================== */
+      function setCookie(name, value, days = 365) {
+        try {
+          const date = new Date();
+          date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000);
+          document.cookie = `${name}=${encodeURIComponent(value)}; expires=${date.toUTCString()}; path=/; SameSite=Lax`;
+        } catch (e) {
+          // Ignora caso o ambiente restrinja cookies
+        }
+      }
+
+      function getCookie(name) {
+        try {
+          const prefix = `${name}=`;
+          const cookies = document.cookie ? document.cookie.split('; ') : [];
+          for (const entry of cookies) {
+            if (entry.startsWith(prefix)) {
+              return decodeURIComponent(entry.slice(prefix.length));
+            }
+          }
+        } catch (e) {
+          return null;
+        }
+        return null;
+      }
+
+      function saveExtraCurrencies() {
+        const extras = state.activeKeys.filter(k => !CORE_KEYS.includes(k));
+        const serialized = JSON.stringify(extras);
+        setCookie(EXTRA_CURRENCIES_COOKIE, serialized, 365);
+        try {
+          localStorage.setItem(EXTRA_CURRENCIES_LS_KEY, serialized);
+        } catch (e) {
+          // Ignora erros de quota/storage privado
+        }
+      }
+
+      function loadExtraCurrencies() {
+        let raw = getCookie(EXTRA_CURRENCIES_COOKIE);
+        if (!raw) {
+          try {
+            raw = localStorage.getItem(EXTRA_CURRENCIES_LS_KEY);
+          } catch (e) {
+            raw = null;
+          }
+        }
+        if (!raw) return;
+
+        try {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return;
+
+          const uniqueExtras = [];
+          for (const key of parsed) {
+            if (
+              typeof key === 'string' &&
+              key.trim() &&
+              !CORE_KEYS.includes(key) &&
+              !uniqueExtras.includes(key)
+            ) {
+              uniqueExtras.push(key);
+            }
+          }
+
+          state.activeKeys = [...CORE_KEYS, ...uniqueExtras];
+          uniqueExtras.forEach(k => {
+            if (state.amounts[k] === undefined) state.amounts[k] = 0;
+          });
+        } catch (e) {
+          // Ignora cookie malformado
+        }
+      }
+
+      async function fetchWithTimeout(url, timeoutMs = REQUEST_TIMEOUT_MS) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          return await fetch(url, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' },
+            signal: controller.signal
+          });
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function fetchRates() {
+        const leagueName = getSelectedLeague();
+        state.league = leagueName;
+        updateActiveUrlDisplay();
+
+        const baseUrl = buildEndpointUrl(leagueName);
+        const attempts = [
+          { url: baseUrl, label: 'API Direta' },
+          { url: `https://corsproxy.io/?${encodeURIComponent(baseUrl)}`, label: 'Proxy CORS (corsproxy.io)' },
+          { url: `https://api.allorigins.win/raw?url=${encodeURIComponent(baseUrl)}`, label: 'Proxy CORS (allorigins)' }
+        ];
+
+        setLoadingState(true);
+        dom.alertBanner.classList.remove('visible');
+
+        let lastError = null;
+        let lastUrl = baseUrl;
+
+        for (const attempt of attempts) {
+          lastUrl = attempt.url;
+          setStatus('loading', `Consultando via ${attempt.label}...`);
+          try {
+            const response = await fetchWithTimeout(attempt.url);
+
+            if (!response.ok) {
+              throw new Error(`HTTP ${response.status} (${response.statusText || 'Erro'})`);
+            }
+
+            const data = await response.json();
+            const parsed = parsePoeWatchResponse(data);
+
+            if (parsed.foundCount > 1) {
+              state.catalog = { ...cloneFallbackCatalog(), ...parsed.catalog };
+              state.lastUpdated = new Date();
+              state.sourceLabel = attempt.label;
+              state.rawItemsCount = parsed.rawItemsCount;
+              saveCache();
+
+              setStatus('ok', `Conectado • ${leagueName} (${parsed.foundCount} moedas)`);
+              updateTimestampLabel();
+              updateDebugPanel(attempt.url, `${response.status} OK`, attempt.label, data, parsed.detectedKeys);
+              recalculateAll();
+              renderAll();
+              showToast(`Cotações atualizadas (${attempt.label})!`);
+              setLoadingState(false);
+              return;
+            } else {
+              throw new Error('JSON recebido sem pares de câmbio reconhecíveis.');
+            }
+          } catch (err) {
+            lastError = err?.name === 'AbortError'
+              ? new Error(`Tempo limite excedido (${REQUEST_TIMEOUT_MS / 1000}s)`)
+              : err;
+          }
+        }
+
+        const hasCache = loadCache();
+        if (!hasCache) state.sourceLabel = 'Fallback local';
+        setStatus('warn', hasCache ? 'Usando último cache salvo' : 'Offline / taxas de referência');
+        updateTimestampLabel();
+        updateDebugPanel(lastUrl, 'Erro / CORS', state.sourceLabel, { erro: lastError?.message || 'Falha de rede' });
+
+        dom.alertMessage.innerHTML = `<strong>Não foi possível conectar automaticamente:</strong> ${escapeHtml(lastError?.message || 'Bloqueio CORS/Rede')}. Você pode abrir o link do endpoint acima, copiar o JSON e usar <strong>Colar JSON da API</strong> ou editar manualmente.`;
+        dom.alertBanner.classList.add('visible');
+
+        recalculateAll();
+        renderAll();
+        setLoadingState(false);
+      }
+
+      function getSelectedLeague() {
+        return dom.leagueInput.value.trim() || 'Conquerors of Wraeclast';
+      }
+
+      function updateTimestampLabel() {
+        const countInfo = `${Object.keys(state.catalog).length} itens`;
+        if (state.lastUpdated) {
+          const timeStr = state.lastUpdated.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          dom.lastUpdatedText.textContent = `Atualizado às ${timeStr} • ${countInfo} • Fonte: ${state.sourceLabel}`;
+        } else {
+          dom.lastUpdatedText.textContent = `${countInfo} • Fonte: ${state.sourceLabel}`;
+        }
+      }
+
+      /* ========================================================================
+         CÁLCULOS DE CONVERSÃO E MODO CARTEIRA (BASE: 1 EXALTED = 1.0)
+         ======================================================================== */
+      function getBaseRate(key) {
+        const rate = state.catalog[key]?.exaltedValue;
+        return Number.isFinite(rate) && rate > 0 ? rate : 1;
+      }
+
+      function convertValue(amount, fromKey, toKey) {
+        if (!Number.isFinite(amount) || amount <= 0) return 0;
+        const inExalted = amount * getBaseRate(fromKey);
+        return inExalted / getBaseRate(toKey);
+      }
+
+      function recalculateAll() {
+        if (state.mode === 'converter' && !state.independentCards) {
+          const srcKey = state.activeSourceKey;
+          const srcAmount = Number(state.amounts[srcKey]) || 0;
+          const totalExalted = srcAmount * getBaseRate(srcKey);
+
+          state.activeKeys.forEach(k => {
+            if (k !== srcKey) {
+              state.amounts[k] = totalExalted / getBaseRate(k);
+            }
+          });
+        }
+      }
+
+      /* ========================================================================
+         RENDERIZAÇÃO DA INTERFACE
+         ======================================================================== */
+      function escapeSelector(val) {
+        if (window.CSS && typeof window.CSS.escape === 'function') {
+          return window.CSS.escape(val);
+        }
+        return String(val).replace(/([ !"#$%&'()*+,./:;<=>?@[\\\]^`{|}~])/g, '\\$1');
+      }
+
+      function renderRatesStrip() {
+        const divInEx = convertValue(1, 'divine', 'exalted');
+        const divInChaos = convertValue(1, 'divine', 'chaos');
+        const chaosInEx = convertValue(1, 'chaos', 'exalted');
+
+        dom.ratesSummaryList.innerHTML = `
+          <span class="rate-chip">
+            <strong class="highlight-div">1 Divine</strong> =
+            <strong class="highlight-ex">${formatNumber(divInEx)} Exalted</strong>
+            <span style="color:var(--text-muted)">|</span>
+            <strong class="highlight-ch">${formatNumber(divInChaos)} Chaos</strong>
+          </span>
+          <span class="rate-chip">
+            <strong class="highlight-ch">1 Chaos</strong> =
+            <strong class="highlight-ex">${formatNumber(chaosInEx)} Exalted</strong>
+          </span>
+        `;
+      }
+
+      function renderStashSummary() {
+        if (state.mode !== 'stash') {
+          dom.stashSummary.classList.remove('visible');
+          return;
+        }
+        dom.stashSummary.classList.add('visible');
+
+        let totalExalted = 0;
+        state.activeKeys.forEach(k => {
+          const qty = Number(state.amounts[k]) || 0;
+          if (qty > 0) {
+            totalExalted += qty * getBaseRate(k);
+          }
+        });
+
+        dom.stashTotalDivine.textContent = formatNumber(totalExalted / getBaseRate('divine'));
+        dom.stashTotalChaos.textContent = formatNumber(totalExalted / getBaseRate('chaos'));
+        dom.stashTotalExalted.textContent = formatNumber(totalExalted);
+      }
+
+      function renderCards() {
+        dom.cardsGrid.innerHTML = '';
+
+        state.activeKeys.forEach(key => {
+          const item = state.catalog[key] || { key, name: key, exaltedValue: 1, icon: null, theme: 'extra' };
+          const isCore = CORE_KEYS.includes(key);
+          const amount = Number(state.amounts[key]) || 0;
+          const equivTargets = state.activeKeys.filter(k => k !== key);
+
+          const card = document.createElement('article');
+          const isLinkedActive = state.mode === 'converter' && !state.independentCards && state.activeSourceKey === key;
+          card.className = 'currency-card' + (isLinkedActive ? ' active-source' : '');
+          card.dataset.key = key;
+          card.dataset.theme = item.theme || 'extra';
+
+          const unitLabel = key === 'exalted'
+            ? `1 Exalted = ${formatNumber(convertValue(1, 'exalted', 'chaos'))} Chaos`
+            : `1 ${item.name.replace(' Orb', '')} = ${formatNumber(item.exaltedValue)} Exalted | ${formatNumber(convertValue(1, key, 'chaos'))} Chaos`;
+
+          const iconHtml = item.icon
+            ? `<img src="${escapeHtml(item.icon)}" alt="${escapeHtml(item.name)}" data-fallback-key="${escapeHtml(key)}" />`
+            : getFallbackSvg(key);
+
+          const equivRowsHtml = equivTargets.map(targetKey => {
+            const targetItem = state.catalog[targetKey];
+            const targetLabel = targetItem ? targetItem.name.replace(' Orb', '') : targetKey;
+            const converted = convertValue(amount, key, targetKey);
+            const rawCopy = converted > 0 ? Number(converted.toFixed(4)).toString() : '0';
+            return `
+              <div class="equiv-row">
+                <div class="equiv-value">
+                  <span style="color: var(--text-muted);">=</span>
+                  <input
+                    type="text"
+                    inputmode="decimal"
+                    class="equiv-num-input"
+                    data-equiv-for="${escapeHtml(key)}"
+                    data-equiv-target="${escapeHtml(targetKey)}"
+                    value="${formatInputNumber(converted)}"
+                    placeholder="0"
+                    autocomplete="off"
+                    title="Editar valor em ${escapeHtml(targetLabel)} apenas nesta janela"
+                    aria-label="Equivalente em ${escapeHtml(targetLabel)} na janela de ${escapeHtml(item.name)}"
+                  />
+                  <span class="equiv-name" title="${escapeHtml(targetItem ? targetItem.name : targetKey)}">${escapeHtml(targetLabel)}</span>
+                </div>
+                <button class="copy-btn" type="button" data-copy-val="${rawCopy}" title="Copiar valor">Copiar</button>
+              </div>
+            `;
+          }).join('');
+
+          card.innerHTML = `
+            <div class="card-header">
+              <div class="card-identity">
+                <div class="orb-icon-wrap">${iconHtml}</div>
+                <div class="card-title-group">
+                  <h2 class="card-title">${escapeHtml(item.name)}</h2>
+                  <span class="card-unit-rate tabular" data-open-manual="true" title="Clique para editar taxas manualmente">
+                    ${unitLabel} ✎
+                  </span>
+                </div>
+              </div>
+              ${!isCore ? `<button class="remove-card-btn" type="button" data-remove-key="${escapeHtml(key)}" title="Remover currency">&times;</button>` : ''}
+            </div>
+
+            <div class="amount-box">
+              <div class="amount-input-wrap">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  class="amount-input"
+                  data-input-key="${escapeHtml(key)}"
+                  value="${formatInputNumber(amount)}"
+                  placeholder="0"
+                  autocomplete="off"
+                  aria-label="Quantidade de ${escapeHtml(item.name)}"
+                />
+              </div>
+              <div class="quick-actions">
+                <button class="quick-btn" type="button" data-quick-key="${escapeHtml(key)}" data-delta="1">+1</button>
+                <button class="quick-btn" type="button" data-quick-key="${escapeHtml(key)}" data-delta="10">+10</button>
+                <button class="quick-btn" type="button" data-quick-key="${escapeHtml(key)}" data-delta="100">+100</button>
+                <button class="quick-btn clear-btn" type="button" data-clear-key="${escapeHtml(key)}">Limpar</button>
+              </div>
+            </div>
+
+            <div class="equivalents-box">
+              <span class="equivalents-label">Correspondência · editável</span>
+              ${equivRowsHtml}
+            </div>
+          `;
+
+          dom.cardsGrid.appendChild(card);
+        });
+      }
+
+      // Atualização cirúrgica de uma única janela sem afetar as demais
+      function updateSingleCardInPlace(key, { skipMainInput = false, skipEquivTarget = null, syncActiveClass = true } = {}) {
+        const amount = Number(state.amounts[key]) || 0;
+        const safeKey = escapeSelector(key);
+        const card = dom.cardsGrid.querySelector(`.currency-card[data-key="${safeKey}"]`);
+        if (!card) return;
+
+        if (syncActiveClass) {
+          if (state.mode === 'converter' && !state.independentCards) {
+            card.classList.toggle('active-source', state.activeSourceKey === key);
+          } else {
+            card.classList.remove('active-source');
+          }
+        }
+
+        if (!skipMainInput) {
+          const input = card.querySelector(`input[data-input-key="${safeKey}"]`);
+          if (input) input.value = formatInputNumber(amount);
+        }
+
+        const equivTargets = state.activeKeys.filter(k => k !== key);
+        equivTargets.forEach(targetKey => {
+          const converted = convertValue(amount, key, targetKey);
+          const numEl = card.querySelector(`input[data-equiv-for="${safeKey}"][data-equiv-target="${escapeSelector(targetKey)}"]`);
+          if (numEl) {
+            if (targetKey !== skipEquivTarget) {
+              numEl.value = formatInputNumber(converted);
+            }
+            const copyBtn = numEl.closest('.equiv-row')?.querySelector('.copy-btn');
+            if (copyBtn) {
+              copyBtn.dataset.copyVal = converted > 0 ? Number(converted.toFixed(4)).toString() : '0';
+            }
+          }
+        });
+      }
+
+      // Atualização cirúrgica dos valores sem recriar os inputs (mantém o foco ao digitar)
+      function updateCardValuesInPlace(skipInputKey = null) {
+        state.activeKeys.forEach(key => {
+          updateSingleCardInPlace(key, { skipMainInput: key === skipInputKey });
+        });
+
+        renderStashSummary();
+      }
+
+      function renderAll() {
+        renderRatesStrip();
+        renderCards();
+        renderStashSummary();
+      }
+
+      /* ========================================================================
+         INTERAÇÕES DE USUÁRIO (EVENTOS)
+         ======================================================================== */
+      dom.cardsGrid.addEventListener('error', (e) => {
+        const img = e.target;
+        if (img && img.tagName === 'IMG' && img.dataset.fallbackKey) {
+          const wrap = img.parentElement;
+          if (wrap) wrap.innerHTML = getFallbackSvg(img.dataset.fallbackKey);
+        }
+      }, true);
+
+      dom.cardsGrid.addEventListener('input', (e) => {
+        // Edição direta em um valor de correspondência (atualiza apenas esta janela)
+        const equivInput = e.target.closest('input[data-equiv-for][data-equiv-target]');
+        if (equivInput) {
+          const cardKey = equivInput.dataset.equivFor;
+          const targetKey = equivInput.dataset.equivTarget;
+          const targetVal = parseDecimalInput(equivInput.value);
+
+          state.amounts[cardKey] = convertValue(targetVal, targetKey, cardKey);
+          updateSingleCardInPlace(cardKey, {
+            skipMainInput: false,
+            skipEquivTarget: targetKey,
+            syncActiveClass: false
+          });
+
+          const copyBtn = equivInput.closest('.equiv-row')?.querySelector('.copy-btn');
+          if (copyBtn) {
+            copyBtn.dataset.copyVal = targetVal > 0 ? Number(targetVal.toFixed(4)).toString() : '0';
+          }
+
+          renderStashSummary();
+          return;
+        }
+
+        const input = e.target.closest('input[data-input-key]');
+        if (!input) return;
+
+        const key = input.dataset.inputKey;
+        state.amounts[key] = parseDecimalInput(input.value);
+        state.activeSourceKey = key;
+
+        if (state.mode === 'converter' && !state.independentCards) {
+          recalculateAll();
+        }
+        updateCardValuesInPlace(key);
+      });
+
+      dom.cardsGrid.addEventListener('click', (e) => {
+        const quickBtn = e.target.closest('[data-quick-key]');
+        if (quickBtn) {
+          const key = quickBtn.dataset.quickKey;
+          const delta = Number(quickBtn.dataset.delta) || 0;
+          state.amounts[key] = (Number(state.amounts[key]) || 0) + delta;
+          state.activeSourceKey = key;
+          if (state.mode === 'converter' && !state.independentCards) {
+            recalculateAll();
+          }
+          updateCardValuesInPlace();
+          return;
+        }
+
+        const clearBtn = e.target.closest('[data-clear-key]');
+        if (clearBtn) {
+          const key = clearBtn.dataset.clearKey;
+          state.amounts[key] = 0;
+          state.activeSourceKey = key;
+          if (state.mode === 'converter' && !state.independentCards) {
+            recalculateAll();
+          }
+          updateCardValuesInPlace();
+          return;
+        }
+
+        const copyBtn = e.target.closest('.copy-btn');
+        if (copyBtn) {
+          copyTextToClipboard(copyBtn.dataset.copyVal || '0');
+          return;
+        }
+
+        const removeBtn = e.target.closest('[data-remove-key]');
+        if (removeBtn) {
+          const key = removeBtn.dataset.removeKey;
+          state.activeKeys = state.activeKeys.filter(k => k !== key);
+          delete state.amounts[key];
+          if (state.activeSourceKey === key) state.activeSourceKey = 'divine';
+          saveExtraCurrencies();
+          recalculateAll();
+          renderAll();
+          return;
+        }
+
+        if (e.target.closest('[data-open-manual="true"]')) {
+          openManualRatesModal();
+        }
+      });
+
+      // Alternador de modo (Conversor vs Carteira / Stash) com estados isolados
+      function setMode(newMode) {
+        if (newMode === state.mode) return;
+        state.saved = state.saved || {};
+        state.saved[state.mode] = { ...state.amounts };
+        state.amounts = { ...(state.saved[newMode] || {}) };
+
+        state.mode = newMode;
+        dom.btnModeConverter.classList.toggle('active', newMode === 'converter');
+        dom.btnModeConverter.setAttribute('aria-selected', String(newMode === 'converter'));
+        dom.btnModeStash.classList.toggle('active', newMode === 'stash');
+        dom.btnModeStash.setAttribute('aria-selected', String(newMode === 'stash'));
+        dom.independentToggleWrap.classList.toggle('hidden', newMode !== 'converter');
+        if (newMode === 'converter') {
+          recalculateAll();
+        }
+        renderAll();
+      }
+
+      // Alternador de janelas vinculadas vs independentes
+      dom.toggleIndependent.addEventListener('change', (e) => {
+        state.independentCards = e.target.checked;
+        dom.independentToggleWrap.classList.toggle('active', state.independentCards);
+        if (!state.independentCards && state.mode === 'converter') {
+          recalculateAll();
+        }
+        updateCardValuesInPlace();
+        showToast(state.independentCards ? 'Janelas independentes ativadas' : 'Janelas vinculadas ativadas');
+      });
+
+      dom.btnModeConverter.addEventListener('click', () => setMode('converter'));
+      dom.btnModeStash.addEventListener('click', () => setMode('stash'));
+
+      dom.btnClearAllStash.addEventListener('click', () => {
+        state.activeKeys.forEach(k => { state.amounts[k] = 0; });
+        updateCardValuesInPlace();
+        showToast('Carteira limpa!');
+      });
+
+      dom.leagueInput.addEventListener('input', updateActiveUrlDisplay);
+      dom.leagueInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') fetchRates();
+      });
+
+      dom.btnCopyUrl.addEventListener('click', () => {
+        copyTextToClipboard(buildEndpointUrl(getSelectedLeague()));
+      });
+
+      dom.btnRefresh.addEventListener('click', () => fetchRates());
+      dom.btnEditRates.addEventListener('click', openManualRatesModal);
+      dom.btnOpenManualFromAlert.addEventListener('click', openManualRatesModal);
+
+      function openPasteJsonModal() {
+        dom.pasteJsonInput.value = '';
+        dom.pasteJsonModal.classList.add('open');
+        dom.pasteJsonInput.focus();
+      }
+
+      dom.btnPasteJson.addEventListener('click', openPasteJsonModal);
+      dom.btnOpenPasteFromAlert.addEventListener('click', openPasteJsonModal);
+
+      dom.btnApplyPastedJson.addEventListener('click', () => {
+        const raw = dom.pasteJsonInput.value.trim();
+        if (!raw) {
+          showToast('Cole um JSON válido primeiro.');
+          return;
+        }
+        try {
+          const data = JSON.parse(raw);
+          const parsed = parsePoeWatchResponse(data);
+          if (parsed.foundCount > 1) {
+            state.catalog = { ...cloneFallbackCatalog(), ...parsed.catalog };
+            state.lastUpdated = new Date();
+            state.sourceLabel = 'JSON Colado';
+            saveCache();
+            dom.alertBanner.classList.remove('visible');
+            setStatus('ok', `JSON aplicado • ${parsed.foundCount} moedas`);
+            updateTimestampLabel();
+            updateDebugPanel('JSON Colado Manualmente', '200 OK', 'JSON Colado', data, parsed.detectedKeys);
+            recalculateAll();
+            renderAll();
+            dom.pasteJsonModal.classList.remove('open');
+            showToast('JSON aplicado com sucesso!');
+          } else {
+            showToast('Nenhuma currency reconhecida nesse JSON.');
+          }
+        } catch (err) {
+          showToast('JSON inválido: ' + err.message);
+        }
+      });
+
+      /* ========================================================================
+         MODAL: ADICIONAR OUTRA CURRENCY
+         ======================================================================== */
+      function renderCurrencyPicker(filterText = '') {
+        const query = filterText.trim().toLowerCase();
+        const available = Object.values(state.catalog)
+          .filter(c => !state.activeKeys.includes(c.key))
+          .filter(c => !query || c.name.toLowerCase().includes(query) || c.key.includes(query))
+          .sort((a, b) => b.exaltedValue - a.exaltedValue);
+
+        if (available.length === 0) {
+          const noExtrasLoaded = Object.keys(state.catalog).length <= CORE_KEYS.length && !query;
+          const emptyMsg = noExtrasLoaded
+            ? 'Nenhuma currency extra carregada ainda. Clique em <strong>Atualizar Cotações</strong> ou use <strong>Colar JSON da API</strong> para carregar o catálogo completo.'
+            : 'Nenhuma outra currency encontrada.';
+          dom.currencyPickerList.innerHTML = `<div style="padding:16px; text-align:center; color:var(--text-muted); font-size:0.85rem;">${emptyMsg}</div>`;
+          return;
+        }
+
+        dom.currencyPickerList.innerHTML = available.map(c => `
+          <div class="picker-item" data-pick-key="${escapeHtml(c.key)}">
+            <div class="picker-item-left">
+              ${c.icon ? `<img src="${escapeHtml(c.icon)}" alt="" />` : `<span style="color:var(--border-gold);">◆</span>`}
+              <span>${escapeHtml(c.name)}</span>
+            </div>
+            <span class="tabular" style="font-size:0.8rem; color:var(--text-secondary);">${formatNumber(c.exaltedValue)} ex</span>
+          </div>
+        `).join('');
+      }
+
+      dom.btnAddCurrency.addEventListener('click', () => {
+        dom.currencySearchInput.value = '';
+        renderCurrencyPicker('');
+        dom.addCurrencyModal.classList.add('open');
+        dom.currencySearchInput.focus();
+      });
+
+      dom.currencySearchInput.addEventListener('input', (e) => {
+        renderCurrencyPicker(e.target.value);
+      });
+
+      dom.currencyPickerList.addEventListener('click', (e) => {
+        const item = e.target.closest('[data-pick-key]');
+        if (!item) return;
+        const key = item.dataset.pickKey;
+        if (!state.activeKeys.includes(key)) {
+          state.activeKeys.push(key);
+          state.amounts[key] = 0;
+          saveExtraCurrencies();
+          if (state.mode === 'converter') recalculateAll();
+          renderAll();
+          showToast(`${state.catalog[key]?.name || key} adicionada!`);
+        }
+        dom.addCurrencyModal.classList.remove('open');
+      });
+
+      /* ========================================================================
+         MODAL: EDITAR TAXAS MANUALMENTE
+         ======================================================================== */
+      function openManualRatesModal() {
+        const rows = state.activeKeys
+          .filter(k => k !== 'exalted')
+          .map(k => {
+            const c = state.catalog[k] || { name: k, exaltedValue: 1 };
+            return `
+              <div class="manual-rate-row">
+                <label for="rate_${escapeHtml(k)}"><strong>${escapeHtml(c.name)}</strong> (em Exalted)</label>
+                <input id="rate_${escapeHtml(k)}" type="text" inputmode="decimal" data-rate-key="${escapeHtml(k)}" value="${c.exaltedValue}" />
+              </div>
+            `;
+          }).join('');
+
+        dom.manualRatesForm.innerHTML = rows;
+        dom.manualRatesModal.classList.add('open');
+      }
+
+      dom.btnSaveManualRates.addEventListener('click', () => {
+        const inputs = dom.manualRatesForm.querySelectorAll('input[data-rate-key]');
+        inputs.forEach(inp => {
+          const k = inp.dataset.rateKey;
+          const v = parseDecimalInput(inp.value);
+          if (Number.isFinite(v) && v > 0 && state.catalog[k]) {
+            state.catalog[k].exaltedValue = v;
+          }
+        });
+        state.sourceLabel = 'Manual';
+        state.lastUpdated = new Date();
+        dom.alertBanner.classList.remove('visible');
+        setStatus('ok', 'Taxas manuais ativas');
+        updateTimestampLabel();
+        saveCache();
+        recalculateAll();
+        renderAll();
+        dom.manualRatesModal.classList.remove('open');
+        showToast('Taxas manuais aplicadas!');
+      });
+
+      function closeAllModals() {
+        [dom.addCurrencyModal, dom.manualRatesModal, dom.pasteJsonModal].forEach(m => m.classList.remove('open'));
+      }
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById(btn.dataset.closeModal)?.classList.remove('open');
+        });
+      });
+
+      [dom.addCurrencyModal, dom.manualRatesModal, dom.pasteJsonModal].forEach(backdrop => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) backdrop.classList.remove('open');
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAllModals();
+      });
+
+      /* ========================================================================
+         UTILITÁRIOS (CLIPBOARD, TOAST, ESCAPE HTML)
+         ======================================================================== */
+      function copyTextToClipboard(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          const ok = document.execCommand('copy');
+          showToast(ok ? `Copiado: ${text}` : 'Não foi possível copiar');
+        } catch (err) {
+          showToast('Não foi possível copiar');
+        }
+        document.body.removeChild(ta);
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        dom.toast.textContent = msg;
+        dom.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => dom.toast.classList.remove('show'), 2200);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* ========================================================================
+         INICIALIZAÇÃO
+         ======================================================================== */
+      updateActiveUrlDisplay();
+      loadCache();
+      loadExtraCurrencies();
+      recalculateAll();
+      renderAll();
+      fetchRates();
+    })();
+  </script>
+</body>
+</html>
